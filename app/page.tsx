@@ -1,65 +1,94 @@
-import Image from "next/image";
+import { createClient } from '@/lib/supabase/server'
+import Link from 'next/link'
 
-export default function Home() {
+export default async function Home(props: {
+  searchParams: Promise<{ page?: string }>
+}) {
+  const supabase = await createClient()
+  
+  // 1. Cấu hình phân trang
+  const PAGE_SIZE = 3 
+  const searchParams = await props.searchParams
+  const currentPage = Number(searchParams.page) || 1
+  const from = (currentPage - 1) * PAGE_SIZE
+  const to = from + PAGE_SIZE - 1
+
+  // 2. Truy vấn dữ liệu - Đảm bảo lấy đủ 'data', 'count', 'error'
+  const { data: posts, count, error } = await supabase
+    .from('posts')
+    .select('*', { count: 'exact' }) 
+    .eq('status', 'published')
+    .order('created_at', { ascending: false })
+    .range(from, to)
+
+  // Tính toán tổng số trang dựa trên tổng số dòng (count)
+  // Công thức: totalPages = ceil(count / PAGE_SIZE)
+  const totalPages = count ? Math.ceil(count / PAGE_SIZE) : 0
+
+  if (error) {
+    console.error("Lỗi lấy dữ liệu:", error.message)
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-black">
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-extrabold text-gray-900">Simple Blog</h1>
+        <p className="mt-3 text-xl text-gray-500 italic">
+          Trang {currentPage} / {totalPages} (Tổng cộng {count || 0} bài viết)
+        </p>
+      </div>
+
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 mb-12">
+        {posts && posts.length > 0 ? (
+          posts.map((post) => (
+            <article key={post.id} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow">
+              <h2 className="text-xl font-bold text-gray-900 mb-2">
+                <Link href={`/posts/${post.slug}`} className="hover:text-blue-600 transition-colors">
+                  {post.title}
+                </Link>
+              </h2>
+              <p className="text-gray-600 line-clamp-3 mb-4 flex-grow">
+                {post.content?.substring(0, 150) || "Nội dung đang cập nhật..."}
+              </p>
+              <div className="text-sm text-gray-400 border-t pt-4">
+                {new Date(post.created_at).toLocaleDateString('vi-VN')}
+              </div>
+            </article>
+          ))
+        ) : (
+          <div className="col-span-full text-center py-10">
+             <p className="text-gray-500">Hết bài viết ở trang này rồi!</p>
+             <Link href="/" className="text-blue-600 hover:underline">Quay lại trang 1</Link>
+          </div>
+        )}
+      </div>
+
+      {/* Điều hướng trang */}
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center space-x-6 border-t pt-8">
+          <Link
+            href={`/?page=${currentPage - 1}`}
+            className={`px-4 py-2 rounded-lg border bg-white shadow-sm ${
+              currentPage <= 1 ? 'pointer-events-none opacity-40 bg-gray-50' : 'hover:bg-gray-50'
+            }`}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            ← Trang trước
+          </Link>
+
+          <span className="text-sm font-semibold text-gray-700">
+            Trang {currentPage} của {totalPages}
+          </span>
+
+          <Link
+            href={`/?page=${currentPage + 1}`}
+            className={`px-4 py-2 rounded-lg border bg-white shadow-sm ${
+              currentPage >= totalPages ? 'pointer-events-none opacity-40 bg-gray-50' : 'hover:bg-gray-50'
+            }`}
           >
-            Documentation
-          </a>
+            Trang sau →
+          </Link>
         </div>
-      </main>
-    </div>
-  );
+      )}
+    </main>
+  )
 }
