@@ -30,65 +30,86 @@ export default async function Home(props: {
   }
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-black">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-extrabold text-gray-900">Simple Blog</h1>
-        <p className="mt-3 text-xl text-gray-500 italic">
-          Trang {currentPage} / {totalPages} (Tổng cộng {count || 0} bài viết)
-        </p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 py-16 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto space-y-12">
+        {/* Header section */}
+        <div className="text-center space-y-4">
+          <h1 className="text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 tracking-tight pb-2">
+            Chào mừng đến với Simple Blog
+          </h1>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Khám phá những bài viết mới nhất, chia sẻ kiến thức và trải nghiệm thú vị.
+          </p>
+        </div>
 
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 mb-12">
+        {/* Posts list */}
         {posts && posts.length > 0 ? (
-          posts.map((post) => (
-            <article key={post.id} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">
-                <Link href={`/posts/${post.slug}`} className="hover:text-blue-600 transition-colors">
-                  {post.title}
+          <div className="space-y-6">
+            {posts.map((post) => (
+              <article key={post.id} className="bg-white/90 backdrop-blur-md p-8 rounded-3xl shadow-xl shadow-purple-100/40 border border-white hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 group">
+                <Link href={`/posts/${post.slug}`}>
+                  <h2 className="text-2xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors mb-2">
+                    {post.title}
+                  </h2>
                 </Link>
-              </h2>
-              <p className="text-gray-600 line-clamp-3 mb-4 flex-grow">
-                {post.content?.substring(0, 150) || "Nội dung đang cập nhật..."}
-              </p>
-              <div className="text-sm text-gray-400 border-t pt-4">
-                {new Date(post.created_at).toLocaleDateString('vi-VN')}
-              </div>
-            </article>
-          ))
+                <div className="flex items-center text-sm text-gray-500 mb-4">
+                  <time dateTime={post.created_at}>
+                    {new Date(post.created_at).toLocaleDateString('vi-VN')}
+                  </time>
+                </div>
+                <p className="text-gray-600 line-clamp-3 mb-6 leading-relaxed">
+                  {post.content || "Bài viết này chưa có nội dung..."}
+                </p>
+                <Link
+                  href={`/posts/${post.slug}`}
+                  className="inline-flex items-center font-medium text-purple-600 hover:text-indigo-600 transition-colors"
+                >
+                  Đọc tiếp <span className="ml-1 group-hover:translate-x-1 transition-transform">→</span>
+                </Link>
+              </article>
+            ))}
+          </div>
         ) : (
-          <div className="col-span-full text-center py-10">
-             <p className="text-gray-500">Hết bài viết ở trang này rồi!</p>
-             <Link href="/" className="text-blue-600 hover:underline">Quay lại trang 1</Link>
+          <div className="text-center py-20 bg-white/50 backdrop-blur-md rounded-3xl border-2 border-dashed border-purple-200">
+            <p className="text-xl text-gray-500">Chưa có bài viết nào được xuất bản.</p>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex justify-center items-center gap-6 pt-8">
+            {currentPage > 1 ? (
+              <Link
+                href={`/?page=${currentPage - 1}`}
+                className="px-6 py-2.5 bg-white border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-purple-300 hover:text-purple-600 transition-all shadow-sm"
+              >
+                ← Trang trước
+              </Link>
+            ) : (
+              <span className="px-6 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-gray-400 cursor-not-allowed">
+                ← Trang trước
+              </span>
+            )}
+            
+            <span className="font-medium text-gray-600">
+              Trang {currentPage} / {totalPages}
+            </span>
+
+            {currentPage < totalPages ? (
+              <Link
+                href={`/?page=${currentPage + 1}`}
+                className="px-6 py-2.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl hover:from-indigo-600 hover:to-purple-700 transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+              >
+                Trang sau →
+              </Link>
+            ) : (
+              <span className="px-6 py-2.5 bg-gray-100 text-gray-400 rounded-xl cursor-not-allowed">
+                Trang sau →
+              </span>
+            )}
           </div>
         )}
       </div>
-
-      {/* Điều hướng trang */}
-      {totalPages > 1 && (
-        <div className="flex justify-center items-center space-x-6 border-t pt-8">
-          <Link
-            href={`/?page=${currentPage - 1}`}
-            className={`px-4 py-2 rounded-lg border bg-white shadow-sm ${
-              currentPage <= 1 ? 'pointer-events-none opacity-40 bg-gray-50' : 'hover:bg-gray-50'
-            }`}
-          >
-            ← Trang trước
-          </Link>
-
-          <span className="text-sm font-semibold text-gray-700">
-            Trang {currentPage} của {totalPages}
-          </span>
-
-          <Link
-            href={`/?page=${currentPage + 1}`}
-            className={`px-4 py-2 rounded-lg border bg-white shadow-sm ${
-              currentPage >= totalPages ? 'pointer-events-none opacity-40 bg-gray-50' : 'hover:bg-gray-50'
-            }`}
-          >
-            Trang sau →
-          </Link>
-        </div>
-      )}
-    </main>
+    </div>
   )
 }

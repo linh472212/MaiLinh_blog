@@ -23,28 +23,28 @@ export default async function DashboardPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-black">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Quản lý bài viết</h1>
+          <h1 className="text-4xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 tracking-tight">Quản lý bài viết</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Số lượng bài viết tìm thấy: <span className="font-bold text-blue-600">{posts?.length || 0}</span>
+            Số lượng bài viết tìm thấy: <span className="font-bold text-purple-600">{posts?.length || 0}</span>
           </p>
         </div>
         <Link
           href="/dashboard/posts/new"
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium transition-colors"
+          className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white px-5 py-2.5 rounded-xl font-medium transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
         >
           Viết bài mới
         </Link>
       </div>
 
       {posts && posts.length > 0 ? (
-        <div className="bg-white shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
+        <div className="bg-white shadow-xl shadow-purple-100/40 overflow-hidden border border-purple-100 sm:rounded-2xl">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+            <thead className="bg-purple-50/50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tiêu đề</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trạng thái</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ngày tạo</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Thao tác</th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-purple-700 uppercase tracking-wider">Tiêu đề</th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-purple-700 uppercase tracking-wider">Trạng thái</th>
+                <th className="px-6 py-4 text-left text-xs font-bold text-purple-700 uppercase tracking-wider">Ngày tạo</th>
+                <th className="px-6 py-4 text-right text-xs font-bold text-purple-700 uppercase tracking-wider">Thao tác</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -55,8 +55,8 @@ export default async function DashboardPage() {
                     <div className="text-xs text-gray-500">{post.slug}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                      post.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                    <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                      post.status === 'published' ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-amber-100 text-amber-700 border border-amber-200'
                     }`}>
                       {post.status === 'published' ? 'Đã xuất bản' : 'Bản nháp'}
                     </span>
@@ -67,7 +67,7 @@ export default async function DashboardPage() {
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-4">
                     <Link
                       href={`/dashboard/posts/edit/${post.id}`}
-                      className="text-blue-600 hover:text-blue-900"
+                      className="text-indigo-600 hover:text-indigo-900 transition-colors"
                     >
                       Sửa
                     </Link>
