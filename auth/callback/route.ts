@@ -8,9 +8,10 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient()
-    await supabase.auth.exchangeCodeForSession(code)
+    // Đổi code lấy session
+    await supabase.auth.exchangeCodeForSession(code) 
   }
 
-  // Redirect về dashboard sau khi đăng nhập thành công
-  return NextResponse.redirect(`${origin}/dashboard`)
+  // URL sau khi đăng nhập thành công
+  return NextResponse.redirect(`${origin}/dashboard`) 
 }
